@@ -7,21 +7,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, accuracy_score
+from sklearn.metrics import classification_report, accuracy_score, precision_recall_fscore_support
 
 # 1) Load Wine dataset (sklearn)
 wine = load_wine(as_frame=True)
-df = wine.frame  # includes target column named 'target'
+df = wine.frame.rename(columns={"target": "cultivar"})
 
-# Rename target to 'cultivar' to match project wording
-df = df.rename(columns={"target": "cultivar"})
-
-# 2) Select exactly 6 input features (from allowed list)
-# Allowed list mapping in sklearn dataset:
-# alcohol, malic_acid, ash, alcalinity_of_ash, magnesium,
-# total_phenols, flavanoids, color_intensity, hue,
-# od280/od315_of_diluted_wines, proline
-
+# 2) Select exactly 6 input features
 features = [
     "alcohol",
     "malic_acid",
@@ -29,10 +21,9 @@ features = [
     "magnesium",
     "color_intensity",
     "proline"
-]  # exactly 6
-
+]
 X = df[features]
-y = df["cultivar"]  # multiclass: 0,1,2
+y = df["cultivar"]  # 0,1,2
 
 # 3) Train/test split
 X_train, X_test, y_train, y_test = train_test_split(
@@ -42,15 +33,21 @@ X_train, X_test, y_train, y_test = train_test_split(
 # 4) Pipeline (scaling mandatory)
 clf = Pipeline(steps=[
     ("scaler", StandardScaler()),
-    ("classifier", LogisticRegression(max_iter=2000, multi_class="auto"))
+    ("classifier", LogisticRegression(max_iter=2000, random_state=42))
 ])
 
 # 5) Train
 clf.fit(X_train, y_train)
 
-# 6) Evaluate
+# 6) Evaluate (multiclass metrics)
 pred = clf.predict(X_test)
-print("Accuracy:", accuracy_score(y_test, pred))
+acc = accuracy_score(y_test, pred)
+prec, rec, f1, _ = precision_recall_fscore_support(y_test, pred, average="weighted")
+
+print(f"Accuracy: {acc:.4f}")
+print(f"Weighted Precision: {prec:.4f}")
+print(f"Weighted Recall: {rec:.4f}")
+print(f"Weighted F1: {f1:.4f}")
 print("\nClassification Report:\n", classification_report(y_test, pred))
 
 # 7) Save model
