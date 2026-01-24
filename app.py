@@ -31,16 +31,15 @@ magnesium = st.number_input("Magnesium", value=100.0, format="%.4f")
 color_intensity = st.number_input("Color Intensity", value=5.0, format="%.4f")
 proline = st.number_input("Proline", value=700.0, format="%.4f")
 
-
-input_df = pd.DataFrame([{
-    "alcohol": alcohol,
-    "malic_acid": malic_acid,
-    "ash": ash,
-    "magnesium": magnesium,
-    "color_intensity": color_intensity,
-    "proline": proline
-}])
-
+if st.button("Predict Cultivar"):
+    input_df = pd.DataFrame([{
+        "alcohol": alcohol,
+        "malic_acid": malic_acid,
+        "ash": ash,
+        "magnesium": magnesium,
+        "color_intensity": color_intensity,
+        "proline": proline
+    }])
 
     pred = model.predict(input_df)[0]  # 0,1,2
     probs = model.predict_proba(input_df)[0]
